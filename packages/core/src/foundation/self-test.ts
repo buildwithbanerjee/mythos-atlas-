@@ -1,4 +1,5 @@
 import { canonicalHash, canonicalStringify } from "./canonical";
+import { createDefaultWorldConfig, normalizeWorldConfig } from "./config";
 import { hash64Hex } from "./hash";
 import { PlanarGeometry } from "./geometry";
 import { createRandomStream, Pcg32 } from "./prng";
@@ -30,7 +31,18 @@ export function runFoundationSelfTests(): { passed: number; names: string[] } {
   names.push("independent random streams");
 
   assert(canonicalStringify({ z: 1, a: "e\u0301" }) === canonicalStringify({ a: "é", z: 1 }), "canonical key and Unicode normalization");
+  let duplicateUnicodeKeyRejected = false;
+  try {
+    canonicalStringify({ "é": 1, "e\u0301": 2 });
+  } catch {
+    duplicateUnicodeKeyRejected = true;
+  }
+  assert(duplicateUnicodeKeyRejected, "normalized duplicate object keys are rejected");
   names.push("canonical serialization");
+
+  const normalizedConfig = normalizeWorldConfig(createDefaultWorldConfig("FOUNDATION-TEST"));
+  assert(normalizedConfig.geometry.width === 512 && normalizedConfig.geometry.height === 256, "default config normalization");
+  names.push("world configuration validation");
 
   assert(canonicalHash({ a: 1, b: 2 }) === canonicalHash({ b: 2, a: 1 }), "canonical hash ordering");
   names.push("canonical artifact hash");
