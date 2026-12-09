@@ -1,6 +1,6 @@
 # M1: Planar Physical Geography
 
-**Status:** First tectonic-relief implementation committed; automated CI verification pending.
+**Status:** First tectonic-relief implementation committed. Elevation quantile calibration and expanded deterministic tests are in the latest revision; CI verification is pending.
 
 ## Scope
 
@@ -13,7 +13,7 @@ M1 establishes the first deterministic physical-geography stage for planar world
 3. **Boundary motion:** Project relative plate velocity onto the normal between the two plate sites. Classify near-boundary cells as convergent, divergent, or transform using fixed thresholds.
 4. **Boundary influence:** Derive a smooth boundary-proximity field from the difference between the nearest and second-nearest site distances.
 5. **Relief synthesis:** Combine continental/oceanic base elevation, convergent uplift, divergent rift lowering, small transform relief, domain-warped multi-scale value noise, and ridged mountain contribution.
-6. **Sea-level calibration:** Use a deterministic elevation histogram to shift the sea-level contour toward the configured land-coverage target. Store normalized elevation in `[0, 1]`; values at or above `0.5` are land.
+6. **Sea-level calibration:** Normalize the raw elevation range into histogram bins, then use a deterministic elevation quantile to place the sea-level contour near the configured land-coverage target. The land mask is derived from the calibrated 0.5 sea-level threshold. Store normalized elevation in `[0, 1]`; values at or above `0.5` are land.
 
 ## Determinism
 
@@ -35,4 +35,4 @@ M1 establishes the first deterministic physical-geography stage for planar world
 
 ## Validation
 
-The geography self-tests cover raster dimensions, same-seed reproducibility, normalized finite elevation, binary land mask, and valid plate IDs. CI must pass typecheck, foundation and geography self-tests, and the web production build before this slice is accepted.
+The geography self-tests cover raster dimensions, same-seed reproducibility, different-seed variation, normalized finite elevation, binary land mask, valid plate IDs, presence of boundary classifications, and land coverage within a 1.5 percentage-point tolerance of the configured target. CI must pass typecheck, foundation and geography self-tests, and the web production build before this slice is accepted.
