@@ -31,6 +31,7 @@ export class PlanarGeometry implements WorldGeometry {
   }
 
   cellAt(x: number, y: number): Cell | null {
+    if (!Number.isInteger(x) || !Number.isInteger(y)) return null;
     let cx = x;
     let cy = y;
     if (this.wrapX) cx = ((cx % this.width) + this.width) % this.width;
