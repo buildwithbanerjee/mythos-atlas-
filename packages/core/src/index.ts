@@ -89,3 +89,6 @@ export function generateWorld(config: PreviewWorldConfig): PreviewWorld {
 
   return { config: { ...config, width, height }, elevation };
 }
+
+export type { PlanarGeography, PlateBoundaryType } from "./geography/tectonics";
+export { generatePlanarGeography, runGeographySelfTests } from "./geography/tectonics";
