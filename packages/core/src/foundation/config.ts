@@ -51,6 +51,9 @@ export function normalizeWorldConfig(input: WorldConfig): WorldConfig {
   if (!input || input.schemaVersion !== 1) throw new Error(`Unsupported world config schema: ${input?.schemaVersion}`);
   if (typeof input.seed !== "string") throw new TypeError("World seed must be a string.");
   if (input.geometry?.kind !== "planar") throw new Error("Only planar geometry is supported by this engine version.");
+  if (!input.quality || !input.terrain || !input.climate || !input.civilization || !input.naming) {
+    throw new TypeError("World configuration is missing a required section.");
+  }
   if (typeof input.geometry.wrapX !== "boolean" || typeof input.geometry.wrapY !== "boolean") {
     throw new TypeError("Geometry wrapX and wrapY must be booleans.");
   }
