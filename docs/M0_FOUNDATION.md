@@ -1,7 +1,7 @@
 # M0: Deterministic Foundation
 
 **Milestone:** M0  
-**Status:** Implementation scaffold committed; automated execution still needs CI verification.
+**Status:** Foundation implementation and an executable self-test harness are committed; CI execution is pending.
 
 M0 establishes the contracts that later generation stages must use. It intentionally does not implement tectonics, final terrain, climate, rivers, or civilizations.
 
@@ -27,7 +27,9 @@ The implementation is checked against the standard PCG-XSH-RR 64/32 reference in
 - Initial sequence: `54`
 - Expected first five outputs (hex): `a15c02b7`, `7b47f409`, `ba1d3330`, `83d2f293`, `bfa4784b`
 
-The self-test also checks stream isolation, canonical serialization, canonical hashes, planar edge adjacency, and stage-cache key ordering.
+The self-test also checks FNV-1a vectors, stream isolation, canonical serialization (including Unicode key collisions), canonical hashes, configuration normalization, planar edge adjacency, and stage-cache key ordering.
+
+Run the suite with `npm run test:core`. It compiles the dependency-free core to a temporary CommonJS test directory and executes the exported self-test function with Node.
 
 ## Public API sketch
 
