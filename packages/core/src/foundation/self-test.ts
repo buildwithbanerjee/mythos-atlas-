@@ -1,4 +1,5 @@
 import { canonicalHash, canonicalStringify } from "./canonical";
+import { hash64Hex } from "./hash";
 import { PlanarGeometry } from "./geometry";
 import { createRandomStream, Pcg32 } from "./prng";
 import { createStageCacheKey } from "./stage";
@@ -14,6 +15,10 @@ export function runFoundationSelfTests(): { passed: number; names: string[] } {
   const expected = [0xa15c02b7, 0x7b47f409, 0xba1d3330, 0x83d2f293, 0xbfa4784b];
   for (const value of expected) assert(pcg.nextUint32() === value, "PCG-XSH-RR reference vector");
   names.push("PCG-XSH-RR reference vector");
+
+  assert(hash64Hex("") === "cbf29ce484222325", "FNV-1a empty-string vector");
+  assert(hash64Hex("a") === "af63dc4c8601ec8c", "FNV-1a UTF-8 vector");
+  names.push("FNV-1a 64-bit reference vectors");
 
   const terrainA = createRandomStream("atlas", "terrain");
   const terrainB = createRandomStream("atlas", "terrain");
