@@ -13,11 +13,18 @@ export function canonicalStringify(value: JsonValue): string {
   }
   if (Array.isArray(value)) return `[${value.map(canonicalStringify).join(",")}]`;
   const object = value as { [key: string]: JsonValue };
-  const keys = Object.keys(object).sort();
-  return `{${keys.map((key) => {
-    const child = object[key];
-    if (child === undefined) throw new TypeError(`Canonical JSON does not allow undefined at key: ${key}`);
-    return `${JSON.stringify(key.normalize("NFC"))}:${canonicalStringify(child)}`;
+  const normalizedEntries = Object.keys(object)
+    .map((key) => ({ original: key, normalized: key.normalize("NFC") }))
+    .sort((a, b) => a.normalized < b.normalized ? -1 : a.normalized > b.normalized ? 1 : 0);
+  for (let index = 1; index < normalizedEntries.length; index++) {
+    if (normalizedEntries[index - 1].normalized === normalizedEntries[index].normalized) {
+      throw new TypeError("Canonical JSON keys collide after Unicode normalization.");
+    }
+  }
+  return `{${normalizedEntries.map(({ original, normalized }) => {
+    const child = object[original];
+    if (child === undefined) throw new TypeError(`Canonical JSON does not allow undefined at key: ${original}`);
+    return `${JSON.stringify(normalized)}:${canonicalStringify(child)}`;
   }).join(",")}}`;
 }
 
