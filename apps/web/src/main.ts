@@ -11,13 +11,13 @@ app.innerHTML = `
         <span class="brand-mark">✦</span>
         <span>MYTHOS <b>ATLAS</b></span>
       </a>
-      <span class="status"><i></i> LOCAL GENERATION ENGINE</span>
+      <span class="status"><i></i> M0 · TERRAIN PREVIEW</span>
     </header>
 
     <section class="intro">
       <p class="eyebrow">PROCEDURAL CARTOGRAPHY STUDIO</p>
       <h1>Every seed tells<br /><em>a different story.</em></h1>
-      <p class="lede">Build kingdoms, trace ancient rivers, and chart worlds that have never existed. No AI. No cloud. Just algorithms.</p>
+      <p class="lede">Explore deterministic terrain previews while Mythos Atlas grows into a full world generator. No AI. No cloud. Just algorithms.</p>
     </section>
 
     <section class="workspace">
@@ -41,7 +41,7 @@ app.innerHTML = `
           <option value="512">High detail · 512 × 512</option>
         </select>
         <button id="generate" class="generate-button">GENERATE WORLD <span>↗</span></button>
-        <p class="microcopy">Same seed + same engine version = same terrain.</p>
+        <p class="microcopy">Same seed + same engine version = same preview terrain.</p>
         <div class="divider"></div>
         <div class="section-heading"><span>02 / GENERATION STATUS</span></div>
         <div class="metric"><span>ENGINE</span><b>DETERMINISTIC</b></div>
@@ -52,14 +52,14 @@ app.innerHTML = `
 
       <section class="map-panel">
         <div class="map-toolbar">
-          <div><span class="map-kicker">WORLD PREVIEW</span><strong id="world-name">THE UNCHARTED REALM</strong></div>
+          <div><span class="map-kicker">M0 TERRAIN PREVIEW</span><strong id="world-name">THE UNCHARTED REALM</strong></div>
           <span class="coordinates">ATLAS / 001</span>
         </div>
         <div class="map-frame">
           <canvas id="map" width="768" height="768" aria-label="Generated world terrain preview"></canvas>
           <div class="map-stamp">M<br /><small>A</small></div>
         </div>
-        <div class="map-footer"><span id="map-meta">AWAITING GENERATION</span><span>MYTHOS ATLAS · CARTOGRAPHY ENGINE</span></div>
+        <div class="map-footer"><span id="map-meta">READY · PREVIEW ONLY</span><span>MYTHOS ATLAS · CARTOGRAPHY ENGINE</span></div>
       </section>
     </section>
     <footer><span>MYTHOS ATLAS © 2026</span><span>OPEN SOURCE · APACHE 2.0 · OFFLINE BY DESIGN</span></footer>
