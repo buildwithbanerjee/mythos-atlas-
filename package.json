@@ -12,7 +12,8 @@
   "scripts": {
     "dev": "npm run dev --workspace @mythos-atlas/web",
     "build": "npm run build --workspace @mythos-atlas/web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:core": "tsc --noEmit false --target ES2022 --module commonjs --moduleResolution node --strict --skipLibCheck --lib ES2022,DOM --outDir .test-dist --rootDir packages/core/src packages/core/src/index.ts && node scripts/test-core.cjs"
   },
   "devDependencies": {
     "typescript": "^5.7.3"
