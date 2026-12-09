@@ -1,3 +1,4 @@
+import { createRandom } from "./foundation/prng";
 export type { WorldConfig, LegacyPreviewConfig, PlanarGeometryConfig } from "./foundation/config";
 export {
   createDefaultWorldConfig,
