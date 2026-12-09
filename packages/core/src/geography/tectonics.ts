@@ -123,7 +123,8 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
   let rawMinimum = Number.POSITIVE_INFINITY;
   let rawMaximum = Number.NEGATIVE_INFINITY;
   const spacing = Math.sqrt(1 / plates.length);
-  // Keep tectonic influence close to the plate interface. Wider bands turn the map into stripes.\n  const boundaryWidth = spacing * 0.055;
+  // Keep tectonic influence close to the plate interface. Wider bands turn the map into stripes.
+  const boundaryWidth = spacing * 0.055;
   const mountainPower = config.terrain.mountainIntensity;
 
   for (let y = 0; y < height; y++) {
@@ -169,7 +170,10 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
       plateIds[index] = firstIndex;
       boundaryTypes[index] = boundaryType;
 
-      // Blend plate character across the narrow interface to avoid hard Voronoi seams.\n      const ownBase = a.continental ? 0.14 : -0.14;\n      const neighborBase = b.continental ? 0.14 : -0.14;\n      const continentalBase = ownBase + (neighborBase - ownBase) * proximity * 0.5;
+      // Blend plate character across the narrow interface to avoid hard Voronoi seams.
+      const ownBase = a.continental ? 0.14 : -0.14;
+      const neighborBase = b.continental ? 0.14 : -0.14;
+      const continentalBase = ownBase + (neighborBase - ownBase) * proximity * 0.5;
       const convergence = boundaryType === 1 ? proximity * (0.10 + mountainPower * 0.22) : 0;
       const rift = boundaryType === 2 ? -proximity * 0.075 : 0;
       const transformRelief = boundaryType === 3 ? proximity * 0.025 : 0;
@@ -229,6 +233,8 @@ export function runGeographySelfTests(): { passed: number; names: string[] } {
   alternate.terrain.plateCount = 7;
   const otherWorld = generatePlanarGeography(alternate);
   assert(first.elevation.some((value, index) => value !== otherWorld.elevation[index]), "different seeds produce different elevation");
-  assert(first.boundaryTypes.some((value) => value !== 0), "plate boundary classifications are present");\n  const boundaryCoverage = first.boundaryTypes.reduce((sum, value) => sum + (value === 0 ? 0 : 1), 0) / first.boundaryTypes.length;\n  assert(boundaryCoverage < 0.25, "plate boundary zones remain narrower than 25 percent of the map");
+  assert(first.boundaryTypes.some((value) => value !== 0), "plate boundary classifications are present");
+  const boundaryCoverage = first.boundaryTypes.reduce((sum, value) => sum + (value === 0 ? 0 : 1), 0) / first.boundaryTypes.length;
+  assert(boundaryCoverage < 0.25, "plate boundary zones remain narrower than 25 percent of the map");
   return { passed: names.length, names };
 }
