@@ -48,7 +48,12 @@ export type LegacyPreviewConfig = {
 };
 
 export function normalizeWorldConfig(input: WorldConfig): WorldConfig {
-  if (input.schemaVersion !== 1) throw new Error(`Unsupported world config schema: ${input.schemaVersion}`);
+  if (!input || input.schemaVersion !== 1) throw new Error(`Unsupported world config schema: ${input?.schemaVersion}`);
+  if (typeof input.seed !== "string") throw new TypeError("World seed must be a string.");
+  if (input.geometry?.kind !== "planar") throw new Error("Only planar geometry is supported by this engine version.");
+  if (typeof input.geometry.wrapX !== "boolean" || typeof input.geometry.wrapY !== "boolean") {
+    throw new TypeError("Geometry wrapX and wrapY must be booleans.");
+  }
   const seed = input.seed.normalize("NFC");
   if (!seed.length || new TextEncoder().encode(seed).length > 256) {
     throw new RangeError("Seed must contain 1 to 256 UTF-8 bytes.");
@@ -60,6 +65,9 @@ export function normalizeWorldConfig(input: WorldConfig): WorldConfig {
   if (!Number.isFinite(aspectRatio) || aspectRatio <= 0 || Math.abs(width / height - aspectRatio) > 1 / Math.min(width, height)) {
     throw new RangeError("Geometry aspectRatio must match width / height.");
   }
+  if (!["tiny", "standard", "detailed", "ultra", "custom"].includes(input.quality.preset)) throw new Error("Invalid quality preset.");
+  if (!["zonal", "trade-winds", "custom"].includes(input.climate.windMode)) throw new Error("Invalid wind mode.");
+  if (!["grounded", "high-fantasy", "harsh", "custom"].includes(input.naming.nameStyle)) throw new Error("Invalid naming style.");
   const unit = (value: number, name: string) => {
     if (!Number.isFinite(value) || value < 0 || value > 1) throw new RangeError(`${name} must be between 0 and 1.`);
     return value;
