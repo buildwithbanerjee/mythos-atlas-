@@ -123,7 +123,7 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
   let rawMinimum = Number.POSITIVE_INFINITY;
   let rawMaximum = Number.NEGATIVE_INFINITY;
   const spacing = Math.sqrt(1 / plates.length);
-  const boundaryWidth = spacing * 0.32;
+  // Keep tectonic influence close to the plate interface. Wider bands turn the map into stripes.\n  const boundaryWidth = spacing * 0.055;
   const mountainPower = config.terrain.mountainIntensity;
 
   for (let y = 0; y < height; y++) {
@@ -161,7 +161,7 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
       const boundaryGap = Math.sqrt(secondDistance) - Math.sqrt(firstDistance);
       const proximity = 1 - smoothstep(boundaryGap / boundaryWidth);
       let boundaryType: PlateBoundaryType = 0;
-      if (proximity > 0.02) {
+      if (proximity > 0.08) {
         boundaryType = closingSpeed > 0.18 ? 1 : closingSpeed < -0.18 ? 2 : 3;
       }
 
@@ -169,9 +169,9 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
       plateIds[index] = firstIndex;
       boundaryTypes[index] = boundaryType;
 
-      const continentalBase = a.continental ? 0.24 : -0.23;
-      const convergence = boundaryType === 1 ? proximity * (0.16 + mountainPower * 0.3) : 0;
-      const rift = boundaryType === 2 ? -proximity * 0.12 : 0;
+      // Blend plate character across the narrow interface to avoid hard Voronoi seams.\n      const ownBase = a.continental ? 0.14 : -0.14;\n      const neighborBase = b.continental ? 0.14 : -0.14;\n      const continentalBase = ownBase + (neighborBase - ownBase) * proximity * 0.5;
+      const convergence = boundaryType === 1 ? proximity * (0.10 + mountainPower * 0.22) : 0;
+      const rift = boundaryType === 2 ? -proximity * 0.075 : 0;
       const transformRelief = boundaryType === 3 ? proximity * 0.025 : 0;
 
       const warpX = (valueNoise(x, y, Math.max(8, width / 7), noiseSeedA) - 0.5) * width * 0.035;
@@ -228,6 +228,6 @@ export function runGeographySelfTests(): { passed: number; names: string[] } {
   alternate.terrain.plateCount = 7;
   const otherWorld = generatePlanarGeography(alternate);
   assert(first.elevation.some((value, index) => value !== otherWorld.elevation[index]), "different seeds produce different elevation");
-  assert(first.boundaryTypes.some((value) => value !== 0), "plate boundary classifications are present");
+  assert(first.boundaryTypes.some((value) => value !== 0), "plate boundary classifications are present");\n  const boundaryCoverage = first.boundaryTypes.reduce((sum, value) => sum + (value === 0 ? 0 : 1), 0) / first.boundaryTypes.length;\n  assert(boundaryCoverage < 0.25, "plate boundary zones remain narrower than 25 percent of the map");
   return { passed: names.length, names };
 }
