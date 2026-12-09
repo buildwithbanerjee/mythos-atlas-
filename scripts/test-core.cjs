@@ -11,6 +11,6 @@ const suites = [
 ];
 
 for (const [suite, result] of suites) {
-  process.stdout.write(`Mythos Atlas ${suite} self-tests: ${result.passed} passed\\n`);
-  for (const name of result.names) process.stdout.write(`  ✓ ${name}\\n`);
+  process.stdout.write(`Mythos Atlas ${suite} self-tests: ${result.passed} passed\n`);
+  for (const name of result.names) process.stdout.write(`  ✓ ${name}\n`);
 }
