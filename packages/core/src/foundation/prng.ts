@@ -1,22 +1,10 @@
-import { deriveSeed } from "./hash";
+import { deriveSeed, type Uint64Pair } from "./hash";
 
 const UINT32_RANGE = 0x1_0000_0000;
 const MULTIPLIER_LOW = 0x4c957f2d;
 const MULTIPLIER_HIGH = 0x5851f42d;
-const MASK_64 = (1n << 64n) - 1n;
 
-type Pair64 = { high: number; low: number };
-
-function fromBigInt(value: bigint): Pair64 {
-  const normalized = value & MASK_64;
-  return {
-    high: Number((normalized >> 32n) & 0xffff_ffffn) >>> 0,
-    low: Number(normalized & 0xffff_ffffn) >>> 0,
-  };
-}
-
-/** Exact high/low words of an unsigned 32-bit multiplication. */
-function multiply32(a: number, b: number): Pair64 {
+function multiply32(a: number, b: number): Uint64Pair {
   const a0 = a & 0xffff;
   const a1 = a >>> 16;
   const b0 = b & 0xffff;
@@ -26,12 +14,13 @@ function multiply32(a: number, b: number): Pair64 {
   const p2 = a0 * b1;
   const p3 = a1 * b1;
   const middle = (p0 >>> 16) + (p1 & 0xffff) + (p2 & 0xffff);
-  const low = (((middle & 0xffff) << 16) | (p0 & 0xffff)) >>> 0;
-  const high = (p3 + (p1 >>> 16) + (p2 >>> 16) + (middle >>> 16)) >>> 0;
-  return { high, low };
+  return {
+    low: (((middle & 0xffff) << 16) | (p0 & 0xffff)) >>> 0,
+    high: (p3 + (p1 >>> 16) + (p2 >>> 16) + (middle >>> 16)) >>> 0,
+  };
 }
 
-function add64(a: Pair64, b: Pair64): Pair64 {
+function add64(a: Uint64Pair, b: Uint64Pair): Uint64Pair {
   const lowSum = a.low + b.low;
   return {
     low: lowSum >>> 0,
@@ -40,21 +29,20 @@ function add64(a: Pair64, b: Pair64): Pair64 {
 }
 
 /**
- * PCG-XSH-RR 64/32. The hot path uses two 32-bit words and Math.imul,
- * avoiding BigInt arithmetic per random draw on low-memory/32-bit devices.
+ * PCG-XSH-RR 64/32. The entire implementation uses 32-bit words and
+ * Math.imul, so it does not require BigInt on older mobile runtimes.
  */
 export class Pcg32 {
-  private state: Pair64 = { high: 0, low: 0 };
-  private readonly increment: Pair64;
+  private state: Uint64Pair = { high: 0, low: 0 };
+  private readonly increment: Uint64Pair;
 
-  constructor(initialState: bigint, initialSequence: bigint) {
-    const sequence = fromBigInt(initialSequence);
+  constructor(initialState: Uint64Pair, initialSequence: Uint64Pair) {
     this.increment = {
-      high: ((sequence.high << 1) | (sequence.low >>> 31)) >>> 0,
-      low: ((sequence.low << 1) | 1) >>> 0,
+      high: ((initialSequence.high << 1) | (initialSequence.low >>> 31)) >>> 0,
+      low: ((initialSequence.low << 1) | 1) >>> 0,
     };
     this.nextUint32();
-    this.state = add64(this.state, fromBigInt(initialState));
+    this.state = add64(this.state, initialState);
     this.nextUint32();
   }
 
@@ -66,10 +54,7 @@ export class Pcg32 {
       Math.imul(old.low, MULTIPLIER_HIGH) +
       product.high
     ) >>> 0;
-    this.state = add64(
-      { high: nextHigh, low: product.low },
-      this.increment,
-    );
+    this.state = add64({ high: nextHigh, low: product.low }, this.increment);
 
     const shiftedHigh = old.high >>> 18;
     const shiftedLow = ((old.low >>> 18) | (old.high << 14)) >>> 0;
@@ -100,7 +85,6 @@ export class Pcg32 {
   }
 }
 
-/** Independent deterministic stream. Adding draws to one stream cannot shift another. */
 export function createRandomStream(rootSeed: string, streamId: string): Pcg32 {
   if (!streamId) throw new Error("A non-empty random stream ID is required.");
   const derived = deriveSeed(rootSeed, streamId);
