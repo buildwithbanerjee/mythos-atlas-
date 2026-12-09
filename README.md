@@ -41,7 +41,7 @@ The core engine must not depend on browser APIs, native APIs, network access, or
 
 ## Development status
 
-**Early development.** The M0 deterministic foundation is being implemented, including seed streams, canonical configuration, planar geometry contracts, and core self-tests. Full terrain, hydrology, climate, civilization simulation, and platform packaging are not yet implemented.
+**Early development.** M0 deterministic foundations are implemented and CI-verified. M1 planar geography has its first plate-inspired relief implementation under validation. Hydrology, climate, erosion, civilization simulation, and native platform packaging are not yet implemented.
 
 ## License
 
