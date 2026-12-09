@@ -41,7 +41,7 @@ The core engine must not depend on browser APIs, native APIs, network access, or
 
 ## Development status
 
-**Early development.** The repository is being established. Platform packaging and advanced world simulation are planned; they are not yet implemented.
+**Early development.** The M0 deterministic foundation is being implemented, including seed streams, canonical configuration, planar geometry contracts, and core self-tests. Full terrain, hydrology, climate, civilization simulation, and platform packaging are not yet implemented.
 
 ## License
 
