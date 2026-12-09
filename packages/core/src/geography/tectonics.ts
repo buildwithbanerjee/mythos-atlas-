@@ -1,5 +1,6 @@
 import type { WorldConfig } from "../foundation/config";
 import { createRandomStream } from "../foundation/prng";
+import { createDefaultWorldConfig } from "../foundation/config";
 
 export type PlateBoundaryType = 0 | 1 | 2 | 3;
 // 0 = interior, 1 = convergent, 2 = divergent, 3 = transform
@@ -110,6 +111,8 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
   const boundaryTypes = new Uint8Array(cellCount);
   const landMask = new Uint8Array(cellCount);
   const raw = new Float32Array(cellCount);
+  let rawMinimum = Number.POSITIVE_INFINITY;
+  let rawMaximum = Number.NEGATIVE_INFINITY;
   const spacing = Math.sqrt(1 / plates.length);
   const boundaryWidth = spacing * 0.32;
   const mountainPower = config.terrain.mountainIntensity;
@@ -170,16 +173,17 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
       const ridged = 1 - Math.abs(2 * medium - 1);
       const mountain = Math.pow(ridged, 2.2) * convergence * 1.7;
 
-      raw[index] = continentalBase + (broad - 0.5) * 0.22 + (medium - 0.5) * 0.12
+      const rawValue = continentalBase + (broad - 0.5) * 0.22 + (medium - 0.5) * 0.12
         + (fine - 0.5) * 0.035 + convergence + rift + transformRelief + mountain;
+      raw[index] = rawValue;
+      if (rawValue < rawMinimum) rawMinimum = rawValue;
+      if (rawValue > rawMaximum) rawMaximum = rawValue;
     }
   }
 
   // Shift the sea-level contour to honor the requested approximate land coverage.
-  const minimum = Math.min(...raw.subarray(0, Math.min(raw.length, 100000)));
   const threshold = percentileThreshold(raw, config.terrain.landCoverage);
-  const seaLevelShift = threshold - 0.5;
-  const reliefScale = Math.max(0.35, Math.max(...raw.subarray(0, Math.min(raw.length, 100000))) - minimum);
+  const reliefScale = Math.max(0.35, rawMaximum - rawMinimum);
 
   for (let i = 0; i < cellCount; i++) {
     const normalized = clamp01(0.5 + (raw[i] - threshold) / Math.max(0.35, reliefScale) * 0.9);
@@ -191,7 +195,6 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
 }
 
 export function runGeographySelfTests(): { passed: number; names: string[] } {
-  const { createDefaultWorldConfig } = requireConfigFactory();
   const config = createDefaultWorldConfig("M1-GEOGRAPHY-TEST");
   config.geometry.width = 64;
   config.geometry.height = 32;
@@ -209,9 +212,3 @@ export function runGeographySelfTests(): { passed: number; names: string[] } {
   assert(first.plateIds.every((value) => value < config.terrain.plateCount), "plate IDs stay in configured range");
   return { passed: names.length, names };
 }
-
-// Keep config construction in the test path without widening the runtime dependency surface.
-function requireConfigFactory(): typeof import("../foundation/config") {
-  return configFactory;
-}
-import * as configFactory from "../foundation/config";
