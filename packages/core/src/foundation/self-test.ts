@@ -10,7 +10,7 @@ function assert(condition: boolean, message: string): void {
 /** Lightweight deterministic checks that can run in browser or Node test harnesses. */
 export function runFoundationSelfTests(): { passed: number; names: string[] } {
   const names: string[] = [];
-  const pcg = new Pcg32(42n, 54n);
+  const pcg = new Pcg32({ high: 0, low: 42 }, { high: 0, low: 54 });
   const expected = [0xa15c02b7, 0x7b47f409, 0xba1d3330, 0x83d2f293, 0xbfa4784b];
   for (const value of expected) assert(pcg.nextUint32() === value, "PCG-XSH-RR reference vector");
   names.push("PCG-XSH-RR reference vector");
