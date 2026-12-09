@@ -77,19 +77,28 @@ function createPlates(config: WorldConfig): Plate[] {
   return plates;
 }
 
-function percentileThreshold(values: Float32Array, landCoverage: number): number {
+function percentileThreshold(
+  values: Float32Array,
+  landCoverage: number,
+  minimum: number,
+  maximum: number,
+): number {
   const histogram = new Uint32Array(2048);
+  const range = Math.max(1e-9, maximum - minimum);
   for (let i = 0; i < values.length; i++) {
-    const bin = Math.min(histogram.length - 1, Math.floor(clamp01(values[i]) * histogram.length));
+    const normalized = clamp01((values[i] - minimum) / range);
+    const bin = Math.min(histogram.length - 1, Math.floor(normalized * histogram.length));
     histogram[bin]++;
   }
   const targetOceanCount = Math.floor(values.length * (1 - landCoverage));
   let accumulated = 0;
   for (let i = 0; i < histogram.length; i++) {
     accumulated += histogram[i];
-    if (accumulated > targetOceanCount) return (i + 0.5) / histogram.length;
+    if (accumulated > targetOceanCount) {
+      return minimum + ((i + 0.5) / histogram.length) * range;
+    }
   }
-  return 0.5;
+  return maximum;
 }
 
 /**
@@ -182,7 +191,7 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
   }
 
   // Shift the sea-level contour to honor the requested approximate land coverage.
-  const threshold = percentileThreshold(raw, config.terrain.landCoverage);
+  const threshold = percentileThreshold(raw, config.terrain.landCoverage, rawMinimum, rawMaximum);
   const reliefScale = Math.max(0.35, rawMaximum - rawMinimum);
 
   for (let i = 0; i < cellCount; i++) {
@@ -210,5 +219,15 @@ export function runGeographySelfTests(): { passed: number; names: string[] } {
   assert(first.elevation.every((value) => Number.isFinite(value) && value >= 0 && value <= 1), "elevation values remain finite and normalized");
   assert(first.landMask.every((value) => value === 0 || value === 1), "land mask is binary");
   assert(first.plateIds.every((value) => value < config.terrain.plateCount), "plate IDs stay in configured range");
+  const actualLandCoverage = first.landMask.reduce((sum, value) => sum + value, 0) / first.landMask.length;
+  assert(Math.abs(actualLandCoverage - config.terrain.landCoverage) <= 0.015, "land coverage matches configured target within histogram tolerance");
+  const alternate = createDefaultWorldConfig("M1-GEOGRAPHY-OTHER-SEED");
+  alternate.geometry.width = 64;
+  alternate.geometry.height = 32;
+  alternate.geometry.aspectRatio = 2;
+  alternate.terrain.plateCount = 7;
+  const otherWorld = generatePlanarGeography(alternate);
+  assert(first.elevation.some((value, index) => value !== otherWorld.elevation[index]), "different seeds produce different elevation");
+  assert(first.boundaryTypes.some((value) => value !== 0), "plate boundary classifications are present");
   return { passed: names.length, names };
 }
