@@ -15,10 +15,13 @@ export function runFoundationSelfTests(): { passed: number; names: string[] } {
   for (const value of expected) assert(pcg.nextUint32() === value, "PCG-XSH-RR reference vector");
   names.push("PCG-XSH-RR reference vector");
 
-  const first = createRandomStream("atlas", "terrain").nextUint32();
-  createRandomStream("atlas", "naming").nextUint32();
-  const second = createRandomStream("atlas", "terrain").nextUint32();
-  assert(first === second, "independent stream initialization");
+  const terrainA = createRandomStream("atlas", "terrain");
+  const terrainB = createRandomStream("atlas", "terrain");
+  const naming = createRandomStream("atlas", "naming");
+  const first = terrainA.nextUint32();
+  for (let index = 0; index < 100; index++) naming.nextUint32();
+  const second = terrainB.nextUint32();
+  assert(first === second, "independent stream isolation");
   names.push("independent random streams");
 
   assert(canonicalStringify({ z: 1, a: "e\u0301" }) === canonicalStringify({ a: "é", z: 1 }), "canonical key and Unicode normalization");
