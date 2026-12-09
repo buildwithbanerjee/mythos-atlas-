@@ -79,7 +79,7 @@ function render() {
     seed: seedInput.value.trim() || "UNTITLED",
     width: size,
     height: size,
-    theme: themeInput.value as WorldConfig["theme"],
+    theme: themeInput.value as PreviewWorldConfig["theme"],
   };
   const world = generateWorld(config);
   const image = context!.createImageData(size, size);
