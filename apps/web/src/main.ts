@@ -1,4 +1,4 @@
-import { generateWorld, type WorldConfig } from "@mythos-atlas/core";
+import { generateWorld, type PreviewWorldConfig } from "@mythos-atlas/core";
 import "./style.css";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -75,7 +75,7 @@ if (!context) throw new Error("Canvas is not supported on this device.");
 
 function render() {
   const size = Number(sizeInput.value);
-  const config: WorldConfig = {
+  const config: PreviewWorldConfig = {
     seed: seedInput.value.trim() || "UNTITLED",
     width: size,
     height: size,
