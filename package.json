@@ -1,0 +1,20 @@
+{
+  "name": "mythos-atlas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline-first deterministic procedural fantasy cartography",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @mythos-atlas/web",
+    "build": "npm run build --workspace @mythos-atlas/web",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
