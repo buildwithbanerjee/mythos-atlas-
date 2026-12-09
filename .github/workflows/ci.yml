@@ -23,5 +23,7 @@ jobs:
         run: npm install
       - name: Typecheck
         run: npm run typecheck
+      - name: Core foundation self-tests
+        run: npm run test:core
       - name: Build web application
         run: npm run build
