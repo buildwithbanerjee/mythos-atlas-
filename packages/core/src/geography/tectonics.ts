@@ -182,8 +182,9 @@ export function generatePlanarGeography(config: WorldConfig): PlanarGeography {
       const ridged = 1 - Math.abs(2 * medium - 1);
       const mountain = Math.pow(ridged, 2.2) * convergence * 1.7;
 
-      const rawValue = continentalBase + (broad - 0.5) * 0.22 + (medium - 0.5) * 0.12
-        + (fine - 0.5) * 0.035 + convergence + rift + transformRelief + mountain;
+      // Broad-scale relief breaks up plate-shaped polygons while plate character remains a subtle geological bias.
+      const rawValue = continentalBase + (broad - 0.5) * 0.42 + (medium - 0.5) * 0.13
+        + (fine - 0.5) * 0.025 + convergence + rift + transformRelief + mountain;
       raw[index] = rawValue;
       if (rawValue < rawMinimum) rawMinimum = rawValue;
       if (rawValue > rawMaximum) rawMaximum = rawValue;
